@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>阅后即焚 - FireMsg</title>
+    <link rel="stylesheet" href="{{ base_path or request.script_root or '' }}/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔥 阅后即焚</h1>
+            <p class="subtitle">发送安全消息，阅读后自动销毁</p>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="send">发送消息</button>
+            <button class="tab-btn" data-tab="receive">接收消息</button>
+        </div>
+
+        <!-- 发送消息面板 -->
+        <div class="tab-content active" id="send-tab">
+            <div class="card">
+                <h2>创建新消息</h2>
+                <textarea 
+                    id="message-input" 
+                    placeholder="输入您的消息内容..." 
+                    rows="6"
+                    maxlength="5000"
+                ></textarea>
+                <div class="char-count">
+                    <span id="char-count">0</span> / 5000
+                </div>
+                <button id="create-btn" class="btn btn-primary">生成链接</button>
+            </div>
+
+            <div id="result-card" class="card hidden">
+                <h2>✅ 消息已创建</h2>
+                <p class="info-text">消息将在阅读后自动删除，或24小时后过期</p>
+                <div class="link-container">
+                    <input type="text" id="message-link" readonly>
+                    <button id="copy-btn" class="btn btn-secondary">复制链接</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 接收消息面板 -->
+        <div class="tab-content" id="receive-tab">
+            <div class="card">
+                <h2>查看消息</h2>
+                <div class="input-group">
+                    <input 
+                        type="text" 
+                        id="message-id-input" 
+                        placeholder="输入消息ID或完整链接"
+                        autocomplete="off"
+                    >
+                    <button id="read-btn" class="btn btn-primary">查看消息</button>
+                </div>
+                <p class="hint-text">提示：消息只能查看一次，查看后会自动删除</p>
+            </div>
+
+            <div id="message-display" class="card hidden">
+                <h2>📨 消息内容</h2>
+                <div class="message-content" id="message-content"></div>
+                <div class="message-meta">
+                    <p>⚠️ 此消息已被销毁，无法再次查看</p>
+                </div>
+            </div>
+
+            <div id="error-display" class="card error hidden">
+                <h2>❌ 错误</h2>
+                <p id="error-message"></p>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>FireMsg - 安全的消息传递服务</p>
+    </footer>
+
+    <script>
+        // 获取应用的基础路径（支持子路径部署）
+        // 优先从request.script_root获取，如果没有则从环境变量或请求头获取
+        var scriptRoot = '{{ request.script_root|safe }}';
+        if (!scriptRoot) {
+            // 如果script_root为空，尝试从当前路径推断
+            var path = window.location.pathname;
+            if (path.endsWith('/')) {
+                path = path.slice(0, -1);
+            }
+            var parts = path.split('/');
+            if (parts.length > 1 && parts[1]) {
+                scriptRoot = '/' + parts[1];
+            }
+        }
+        window.APP_BASE_PATH = scriptRoot || '';
+        console.log('APP_BASE_PATH:', window.APP_BASE_PATH);
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/crypto-js@4.2.0/crypto-js.js"></script>
+    <script src="{{ base_path or request.script_root or '' }}/static/crypto-utils.js"></script>
+    <script src="{{ base_path or request.script_root or '' }}/static/script.js"></script>
+</body>
+</html>
+
